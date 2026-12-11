@@ -83,7 +83,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
       .addDaemon('mysql', {
         subcontainer: mysqlSub,
         exec: {
-          command: sdk.useEntrypoint(['--bind-address=127.0.0.1']),
+          // The X Plugin (33060) listens on '::' regardless of bind-address,
+          // and Kimai never uses it.
+          command: sdk.useEntrypoint([
+            '--bind-address=127.0.0.1',
+            '--mysqlx=OFF',
+          ]),
           env: {
             MYSQL_ROOT_PASSWORD: dbPassword,
             MYSQL_DATABASE: DB_NAME,
