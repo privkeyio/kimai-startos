@@ -8,11 +8,15 @@ import {
   DB_NAME,
   DB_SERVER_VERSION,
   DB_USER,
+  FIND_MYSQL_SCHEMA_ENTRY,
   KIMAI_APP_DIR,
   KIMAI_VAR_DIR,
   MYSQL_DATADIR,
-  MYSQL_SOCKET,
+  MYSQL_HOST,
+  MYSQL_PORT,
+  MYSQL_X_PLUGIN_OFF,
   TRUSTED_PROXIES,
+  mysqlSubcontainer,
   uiInterfaceId,
   uiMultiHostId,
   uiPort,
@@ -41,7 +45,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
 
   const kimaiEnv = {
     APP_ENV: 'prod',
-    DATABASE_URL: `mysql://${DB_USER}:${dbPassword}@127.0.0.1:3306/${DB_NAME}?charset=utf8mb4&serverVersion=${DB_SERVER_VERSION}`,
+    DATABASE_URL: `mysql://${DB_USER}:${dbPassword}@${MYSQL_HOST}:${MYSQL_PORT}/${DB_NAME}?charset=utf8mb4&serverVersion=${DB_SERVER_VERSION}`,
     APP_SECRET: appSecret,
     TRUSTED_PROXIES,
     TRUSTED_HOSTS: trustedHosts,
@@ -50,17 +54,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     MAILER_FROM: smtpCredentials?.from ?? 'kimai@kimai.local',
   }
 
-  const mysqlSub = sdk.SubContainer.of(
-    effects,
-    { imageId: 'mysql' },
-    sdk.Mounts.of().mountVolume({
-      volume: sdk.volumes.mysql,
-      subpath: null,
-      mountpoint: MYSQL_DATADIR,
-      readonly: false,
-    }),
-    'mysql-sub',
-  )
+  const mysqlSub = mysqlSubcontainer(effects, 'mysql-sub')
 
   const kimaiSub = sdk.SubContainer.of(
     effects,
@@ -74,20 +68,40 @@ export const main = sdk.setupMain(async ({ effects }) => {
     'kimai-sub',
   )
 
-  const freshInstall =
-    (await mysqlSub.exec(['test', '-f', `${MYSQL_DATADIR}/ibdata1`]))
-      .exitCode !== 0
+  const { stdout: schemaEntry } = await mysqlSub.execFail([
+    'sh',
+    '-c',
+    FIND_MYSQL_SCHEMA_ENTRY,
+  ])
+  const needsDatabaseInit = schemaEntry.length === 0
 
   return (
     sdk.Daemons.of(effects)
+      .addOneshot('clear-partial-init', {
+        subcontainer: mysqlSub,
+        exec: {
+          command: [
+            'sh',
+            '-ec',
+            [
+              `schemaEntry=$(${FIND_MYSQL_SCHEMA_ENTRY})`,
+              '[ -z "$schemaEntry" ] || exit 0',
+              `firstEntry=$(find "${MYSQL_DATADIR}" -mindepth 1 -maxdepth 1 -print -quit)`,
+              '[ -n "$firstEntry" ] || exit 0',
+              'echo "Clearing a partially initialized MySQL data directory"',
+              `find "${MYSQL_DATADIR}" -mindepth 1 -delete`,
+            ].join('\n'),
+          ],
+        },
+        requires: [],
+      })
       .addDaemon('mysql', {
         subcontainer: mysqlSub,
         exec: {
-          // The X Plugin (33060) listens on '::' regardless of bind-address,
-          // and Kimai never uses it.
           command: sdk.useEntrypoint([
-            '--bind-address=127.0.0.1',
-            '--mysqlx=OFF',
+            `--bind-address=${MYSQL_HOST}`,
+            `--port=${MYSQL_PORT}`,
+            MYSQL_X_PLUGIN_OFF,
           ]),
           env: {
             MYSQL_ROOT_PASSWORD: dbPassword,
@@ -96,25 +110,24 @@ export const main = sdk.setupMain(async ({ effects }) => {
         },
         ready: {
           display: i18n('Database'),
-          fn: async () => {
-            // Over the socket: a datadir restored by an SDK before 5.0.0 has no
-            // TCP-reachable account until ensure-db-access has run.
+          fn: async (abort) => {
             const { exitCode } = await mysqlSub.exec(
               [
                 'mysql',
-                `--socket=${MYSQL_SOCKET}`,
-                '-u',
-                DB_USER,
-                '-e',
-                'SELECT 1',
+                '--protocol=tcp',
+                `--host=${MYSQL_HOST}`,
+                `--port=${MYSQL_PORT}`,
+                `--user=${DB_USER}`,
+                `--database=${DB_NAME}`,
+                '--execute=SELECT 1',
               ],
-              { env: { MYSQL_PWD: dbPassword } },
+              { env: { MYSQL_PWD: dbPassword }, abort },
             )
             return exitCode === 0
               ? { result: 'success', message: i18n('The database is ready') }
               : {
                   result: 'loading',
-                  message: freshInstall
+                  message: needsDatabaseInit
                     ? i18n(
                         'Initializing a new database. This can take a while...',
                       )
@@ -122,21 +135,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
                 }
           },
         },
-        requires: [],
-      })
-      // SDKs before 5.0.0 restored only root@localhost, and Kimai connects
-      // over TCP.
-      .addOneshot('ensure-db-access', {
-        subcontainer: mysqlSub,
-        exec: {
-          command: [
-            'sh',
-            '-ec',
-            `mysql --socket=${MYSQL_SOCKET} -u ${DB_USER} -e "CREATE USER IF NOT EXISTS '${DB_USER}'@'%' IDENTIFIED BY '$MYSQL_PWD'; GRANT ALL PRIVILEGES ON *.* TO '${DB_USER}'@'%' WITH GRANT OPTION; FLUSH PRIVILEGES;"`,
-          ],
-          env: { MYSQL_PWD: dbPassword },
-        },
-        requires: ['mysql'],
+        requires: ['clear-partial-init'],
       })
       .addDaemon('kimai', {
         subcontainer: kimaiSub,
@@ -165,7 +164,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
               ),
             }),
         },
-        requires: ['mysql', 'ensure-db-access'],
+        requires: ['mysql'],
       })
       // Needs the schema kimai:install creates inside the daemon's entrypoint.
       .addOneshot('apply-admin-credentials', {

@@ -1,6 +1,6 @@
-import { storeJson } from './fileModels/store.json'
+import { readDbPassword } from './fileModels/store.json'
 import { sdk } from './sdk'
-import { DB_NAME, DB_USER, MYSQL_DATADIR } from './utils'
+import { DB_NAME, DB_USER, MYSQL_DATADIR, MYSQL_X_PLUGIN_OFF } from './utils'
 
 export const { createBackup, restoreInit } = sdk.setupBackups(async () =>
   sdk.Backups.withMysqlDump({
@@ -10,12 +10,9 @@ export const { createBackup, restoreInit } = sdk.setupBackups(async () =>
     database: DB_NAME,
     user: DB_USER,
     // Resolved after the volumes are restored, so store.json is on disk.
-    password: async () => {
-      const password = await storeJson.read((s) => s.dbPassword).once()
-      if (!password) throw new Error('No database password found in store.json')
-      return password
-    },
+    password: readDbPassword,
     engine: 'mysql',
+    mysqldOptions: [MYSQL_X_PLUGIN_OFF],
   })
     .addVolume('main')
     .addVolume('startos'),
