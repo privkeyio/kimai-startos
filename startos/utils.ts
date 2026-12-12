@@ -37,7 +37,7 @@ export const FIND_MYSQL_SCHEMA_ENTRY = `find "${MYSQL_DATADIR}" -mindepth 1 -max
 
 // Must match the `mysql` image tag in the manifest: Doctrine picks its SQL
 // platform from it.
-export const DB_SERVER_VERSION = '8.4.11'
+export const DB_SERVER_VERSION = '8.4.13'
 
 export const ADMIN_USERNAME = 'admin'
 // Kimai validates the address but never sends to it unless SMTP is configured.
