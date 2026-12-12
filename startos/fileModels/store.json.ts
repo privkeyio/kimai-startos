@@ -13,3 +13,9 @@ export const storeJson = FileHelper.json(
   { base: sdk.volumes.startos, subpath: './store.json' },
   shape,
 )
+
+export async function readDbPassword() {
+  const password = await storeJson.read((s) => s.dbPassword).once()
+  if (!password) throw new Error('No database password found in store.json')
+  return password
+}

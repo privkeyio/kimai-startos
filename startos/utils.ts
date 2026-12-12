@@ -1,8 +1,29 @@
+import type { T } from '@start9labs/start-sdk'
+import { sdk } from './sdk'
+
 // Fixed by the image's Apache vhost (`.docker/000-default.conf`).
 export const uiPort = 8001
 
 export const MYSQL_DATADIR = '/var/lib/mysql'
-export const MYSQL_SOCKET = '/var/run/mysqld/mysqld.sock'
+// MySQL must not accept connections from other services.
+export const MYSQL_HOST = '127.0.0.1'
+export const MYSQL_PORT = 3306
+// The X Plugin ignores the classic listener's bind address.
+export const MYSQL_X_PLUGIN_OFF = '--mysqlx=OFF'
+
+export function mysqlSubcontainer(effects: T.Effects, name: string) {
+  return sdk.SubContainer.of(
+    effects,
+    { imageId: 'mysql' },
+    sdk.Mounts.of().mountVolume({
+      volume: sdk.volumes.mysql,
+      subpath: null,
+      mountpoint: MYSQL_DATADIR,
+      readonly: false,
+    }),
+    name,
+  )
+}
 
 // The image declares this as its VOLUME; invoices, exports and templates live
 // here alongside the `data` and `plugins` dirs upstream's compose file mounts.
@@ -11,6 +32,9 @@ export const KIMAI_APP_DIR = '/opt/kimai'
 
 export const DB_NAME = 'kimai'
 export const DB_USER = 'root'
+// Any Kimai schema entry protects the datadir from cleanup.
+export const FIND_MYSQL_SCHEMA_ENTRY = `find "${MYSQL_DATADIR}" -mindepth 1 -maxdepth 1 -name "${DB_NAME}" -print -quit`
+
 // Must match the `mysql` image tag in the manifest: Doctrine picks its SQL
 // platform from it.
 export const DB_SERVER_VERSION = '8.4.11'
