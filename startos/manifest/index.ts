@@ -15,11 +15,11 @@ export const manifest = setupManifest({
     // The bare version tag is the Apache build; `latest`/`fpm` ship no web
     // server.
     kimai: {
-      source: { dockerTag: 'kimai/kimai2:2.70.1' },
+      source: { dockerTag: 'kimai/kimai2:2.74.0' },
       arch: ['x86_64', 'aarch64'],
     },
     mysql: {
-      source: { dockerTag: 'mysql:8.4.11' },
+      source: { dockerTag: 'mysql:8.4.13' },
       arch: ['x86_64', 'aarch64'],
     },
   },

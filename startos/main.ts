@@ -143,7 +143,8 @@ export const main = sdk.setupMain(async ({ effects }) => {
         // TRUSTED_HOSTS, and the entrypoint never rewrites it. Apache includes
         // conf-enabled/*.conf, so a drop-in written here reaches PHP. The
         // wrapper runs as root (no daemon user is set) and then hands off to
-        // the image entrypoint, which drops to www-data.
+        // the image entrypoint, which execs Apache as root; Apache itself
+        // drops its workers to www-data.
         exec: {
           command: [
             'sh',
