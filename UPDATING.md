@@ -15,7 +15,7 @@ This package wraps two published images: Kimai's own `kimai/kimai2` and the offi
   done
   ```
 
-  The `<version>` digest must equal the `apache` digest. A release can exist without a published image; pin the newest tag that has one.
+  The `<version>` digest must equal the `apache` digest. A release can exist without a published image; pin the newest tag that has one. Use the bare `kimai/kimai2:<version>` tag, not `latest` or `fpm`, which are PHP-FPM builds without a web server.
 
   The current pin lives in `startos/manifest/index.ts` at `images.kimai.source.dockerTag`.
 
@@ -25,11 +25,11 @@ This package wraps two published images: Kimai's own `kimai/kimai2` and the offi
   curl -fsS 'https://hub.docker.com/v2/repositories/library/mysql/tags?name=8.4.&page_size=20' | jq -r '.results[].name'
   ```
 
-  The current pin lives in `startos/manifest/index.ts` at `images.mysql.source.dockerTag`, mirrored by `DB_SERVER_VERSION` in `startos/utils.ts`.
+  The current pin is `MYSQL_VERSION` in `startos/manifest/index.ts`; the image tag and Doctrine's `serverVersion` are both built from it.
 
 ## Applying the bump
 
-- Bump `dockerTag` for `kimai` (and `mysql` when it moves, together with `DB_SERVER_VERSION`).
+- Bump `dockerTag` for `kimai` (and `MYSQL_VERSION` when MySQL moves).
 - For a minor or major Kimai jump, read the [changelog](https://github.com/kimai/kimai/releases) and the [upgrade guide](https://www.kimai.org/documentation/updates.html), then re-check the upstream details this package depends on:
   - `.docker/000-default.conf` still `PassEnv`s `APP_ENV`, `APP_SECRET`, `DATABASE_URL`, `MAILER_URL`, `MAILER_FROM` and `TRUSTED_PROXIES`, and Apache still listens on 8001.
   - `.docker/entrypoint.sh` still parses `DATABASE_URL` with `awk -F '[/:@]'` and honours a user-supplied `APP_SECRET`.

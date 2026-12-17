@@ -1,6 +1,10 @@
 import { setupManifest } from '@start9labs/start-sdk'
 import { long, short } from './i18n'
 
+// Also Doctrine's `serverVersion` (see DB_SERVER_VERSION in utils.ts), which
+// picks its SQL platform from it: keep the image tag built from this.
+export const MYSQL_VERSION = '8.4.13'
+
 export const manifest = setupManifest({
   id: 'kimai',
   title: 'Kimai',
@@ -19,7 +23,7 @@ export const manifest = setupManifest({
       arch: ['x86_64', 'aarch64'],
     },
     mysql: {
-      source: { dockerTag: 'mysql:8.4.13' },
+      source: { dockerTag: `mysql:${MYSQL_VERSION}` },
       arch: ['x86_64', 'aarch64'],
     },
   },
