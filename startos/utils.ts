@@ -1,4 +1,5 @@
 import type { T } from '@start9labs/start-sdk'
+import { MYSQL_VERSION } from './manifest'
 import { sdk } from './sdk'
 
 // Fixed by the image's Apache vhost (`.docker/000-default.conf`).
@@ -35,9 +36,9 @@ export const DB_USER = 'root'
 // Any Kimai schema entry protects the datadir from cleanup.
 export const FIND_MYSQL_SCHEMA_ENTRY = `find "${MYSQL_DATADIR}" -mindepth 1 -maxdepth 1 -name "${DB_NAME}" -print -quit`
 
-// Must match the `mysql` image tag in the manifest: Doctrine picks its SQL
-// platform from it.
-export const DB_SERVER_VERSION = '8.4.13'
+// Doctrine picks its SQL platform from this, so it is the `mysql` image's own
+// version, not a second pin.
+export const DB_SERVER_VERSION = MYSQL_VERSION
 
 export const ADMIN_USERNAME = 'admin'
 // Kimai validates the address but never sends to it unless SMTP is configured.
