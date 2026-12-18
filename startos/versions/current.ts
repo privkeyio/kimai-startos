@@ -1,106 +1,81 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '2.74.0:0',
+  version: '2.75.0:0',
   releaseNotes: {
-    en_US: `Updated Kimai to 2.74.0 and MySQL to 8.4.13.
-
-**Action required**
-- Legacy API passwords no longer work. Scripts and apps that authenticate with one must switch to an API token, created from your user profile.
+    en_US: `Updated Kimai to 2.75.0.
 
 **Features**
-- Search invoice history by invoice number, and unpaid invoices are highlighted in listings
-- Work-contract statistics can be loaded for many users at once
-- Hidden customers can be pre-selected through filters
-- The financial year setting is removed, fixing broken yearly reports
+- New HTML email layout, and security emails when your email address changes or an API token is added or deleted (sent only if SMTP is configured)
+- Excel export for the project monthly report, and a faster "Projects by month, activity and user" export
 
 **Fixes**
-- Fixed timezone issues in some countries
-- Fixed decimal duration rounding and made invoice rounding consistent
-- Password reset links now expire after 30 minutes
+- Duplicating a project now copies its hidden activities
+- Break durations can no longer be negative
+- PDF exports keep the language of the request
 
 **Security**
-- Several fixes to API permission checks, SAML login handling and user profile management
+- Fixes for template sandbox escapes, avatar URL escaping, internal fields in search, and the calendar sidebar showing another team's projects and activities
 
 Full notes: https://github.com/kimai/kimai/releases`,
-    es_ES: `Kimai actualizado a 2.74.0 y MySQL a 8.4.13.
-
-**Acción necesaria**
-- Las contraseñas de API heredadas ya no funcionan. Los scripts y aplicaciones que se autentiquen con una deben usar un token de API, que se crea desde tu perfil de usuario.
+    es_ES: `Kimai actualizado a 2.75.0.
 
 **Novedades**
-- Búsqueda en el historial de facturas por número de factura, y las facturas impagadas se resaltan en los listados
-- Las estadísticas de contratos de trabajo pueden cargarse para muchos usuarios a la vez
-- Los clientes ocultos pueden preseleccionarse mediante filtros
-- Se elimina el ajuste de año fiscal, lo que corrige los informes anuales defectuosos
+- Nuevo diseño HTML para los correos, y correos de seguridad cuando cambia tu dirección de correo o se crea o elimina un token de API (solo si SMTP está configurado)
+- Exportación a Excel del informe mensual de proyectos, y exportación más rápida de «Proyectos por mes, actividad y usuario»
 
 **Correcciones**
-- Corregidos problemas de zona horaria en algunos países
-- Corregido el redondeo de duraciones decimales y unificado el redondeo de facturas
-- Los enlaces para restablecer la contraseña caducan ahora a los 30 minutos
+- Al duplicar un proyecto ahora se copian sus actividades ocultas
+- Las pausas ya no pueden tener una duración negativa
+- Las exportaciones en PDF mantienen el idioma de la solicitud
 
 **Seguridad**
-- Varias correcciones en las comprobaciones de permisos de la API, el inicio de sesión SAML y la gestión de perfiles de usuario
+- Correcciones de escapes del sandbox de plantillas, del escapado de URLs de avatar, de la búsqueda en campos internos y de la barra lateral del calendario, que mostraba proyectos y actividades de otro equipo
 
 Notas completas: https://github.com/kimai/kimai/releases`,
-    de_DE: `Kimai auf 2.74.0 und MySQL auf 8.4.13 aktualisiert.
-
-**Handlungsbedarf**
-- Alte API-Passwörter funktionieren nicht mehr. Skripte und Apps, die sich damit anmelden, müssen auf ein API-Token umgestellt werden, das Sie in Ihrem Benutzerprofil erstellen.
+    de_DE: `Kimai auf 2.75.0 aktualisiert.
 
 **Neuerungen**
-- Rechnungshistorie nach Rechnungsnummer durchsuchen; unbezahlte Rechnungen werden in Listen hervorgehoben
-- Arbeitsvertragsstatistiken lassen sich für viele Benutzer gleichzeitig laden
-- Ausgeblendete Kunden können über Filter vorausgewählt werden
-- Die Einstellung für das Geschäftsjahr entfällt, wodurch fehlerhafte Jahresberichte behoben sind
+- Neues HTML-Layout für E-Mails sowie Sicherheits-E-Mails, wenn sich Ihre E-Mail-Adresse ändert oder ein API-Token hinzugefügt oder gelöscht wird (nur bei konfiguriertem SMTP)
+- Excel-Export für den monatlichen Projektbericht und schnellerer Export „Projekte nach Monat, Tätigkeit und Benutzer“
 
 **Fehlerbehebungen**
-- Zeitzonenprobleme in einigen Ländern behoben
-- Rundung dezimaler Dauern korrigiert und Rechnungsrundung vereinheitlicht
-- Links zum Zurücksetzen des Passworts laufen jetzt nach 30 Minuten ab
+- Beim Duplizieren eines Projekts werden nun auch ausgeblendete Tätigkeiten kopiert
+- Pausen können keine negative Dauer mehr haben
+- PDF-Exporte behalten die Sprache der Anfrage bei
 
 **Sicherheit**
-- Mehrere Korrekturen an API-Berechtigungsprüfungen, der SAML-Anmeldung und der Verwaltung von Benutzerprofilen
+- Korrekturen gegen Ausbrüche aus der Template-Sandbox, beim Escapen von Avatar-URLs, bei der Suche in internen Feldern und an der Kalender-Seitenleiste, die Projekte und Tätigkeiten eines anderen Teams anzeigte
 
 Vollständige Hinweise: https://github.com/kimai/kimai/releases`,
-    pl_PL: `Zaktualizowano Kimai do 2.74.0 i MySQL do 8.4.13.
-
-**Wymagane działanie**
-- Starsze hasła API przestały działać. Skrypty i aplikacje, które się nimi uwierzytelniają, muszą przejść na token API, tworzony w profilu użytkownika.
+    pl_PL: `Zaktualizowano Kimai do 2.75.0.
 
 **Nowości**
-- Wyszukiwanie w historii faktur po numerze faktury; niezapłacone faktury są wyróżniane na listach
-- Statystyki umów o pracę można wczytać dla wielu użytkowników naraz
-- Ukrytych klientów można wstępnie wybrać za pomocą filtrów
-- Usunięto ustawienie roku obrachunkowego, co naprawia błędne raporty roczne
+- Nowy układ HTML wiadomości e-mail oraz e-maile bezpieczeństwa po zmianie adresu e-mail lub dodaniu albo usunięciu tokenu API (wysyłane tylko przy skonfigurowanym SMTP)
+- Eksport miesięcznego raportu projektu do Excela i szybszy eksport „Projekty według miesiąca, działania i użytkownika”
 
 **Poprawki**
-- Naprawiono problemy ze strefami czasowymi w niektórych krajach
-- Poprawiono zaokrąglanie czasu w formacie dziesiętnym i ujednolicono zaokrąglanie na fakturach
-- Linki do resetowania hasła wygasają teraz po 30 minutach
+- Duplikowanie projektu kopiuje teraz także jego ukryte działania
+- Czas przerwy nie może już być ujemny
+- Eksporty PDF zachowują język żądania
 
 **Bezpieczeństwo**
-- Kilka poprawek w sprawdzaniu uprawnień API, logowaniu SAML i zarządzaniu profilami użytkowników
+- Poprawki dotyczące ucieczek z piaskownicy szablonów, escapowania adresów URL awatarów, wyszukiwania w polach wewnętrznych oraz paska bocznego kalendarza, który pokazywał projekty i działania innego zespołu
 
 Pełne informacje: https://github.com/kimai/kimai/releases`,
-    fr_FR: `Kimai mis à jour vers 2.74.0 et MySQL vers 8.4.13.
-
-**Action requise**
-- Les anciens mots de passe d’API ne fonctionnent plus. Les scripts et applications qui s’authentifient avec l’un d’eux doivent passer à un jeton d’API, créé depuis votre profil utilisateur.
+    fr_FR: `Kimai mis à jour vers 2.75.0.
 
 **Nouveautés**
-- Recherche dans l’historique des factures par numéro de facture ; les factures impayées sont mises en évidence dans les listes
-- Les statistiques de contrats de travail peuvent être chargées pour plusieurs utilisateurs à la fois
-- Les clients masqués peuvent être présélectionnés via les filtres
-- Le réglage d’exercice fiscal est supprimé, ce qui corrige les rapports annuels erronés
+- Nouvelle mise en page HTML des e-mails, et e-mails de sécurité lorsque votre adresse e-mail change ou qu’un jeton d’API est ajouté ou supprimé (envoyés uniquement si SMTP est configuré)
+- Export Excel du rapport mensuel de projet, et export « Projets par mois, activité et utilisateur » plus rapide
 
 **Corrections**
-- Correction de problèmes de fuseau horaire dans certains pays
-- Correction de l’arrondi des durées décimales et arrondi des factures harmonisé
-- Les liens de réinitialisation du mot de passe expirent désormais après 30 minutes
+- La duplication d’un projet copie désormais ses activités masquées
+- La durée d’une pause ne peut plus être négative
+- Les exports PDF conservent la langue de la requête
 
 **Sécurité**
-- Plusieurs correctifs dans les contrôles de permissions de l’API, la connexion SAML et la gestion des profils utilisateur
+- Correctifs contre les échappements du bac à sable des modèles, pour l’échappement des URL d’avatar, la recherche dans les champs internes et la barre latérale du calendrier, qui affichait les projets et activités d’une autre équipe
 
 Notes complètes : https://github.com/kimai/kimai/releases`,
   },
